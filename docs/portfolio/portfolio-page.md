@@ -96,12 +96,15 @@ Ruff · MyPy
 The [one-minute demo](demo-script.md) shows import → local transcription → edit → optional AI
 analysis → evidence navigation → export.
 
-## Download
+## Windows build and source setup
 
 Portfolio build: **Sikumon 0.1.0 for Windows x64**  
 Installer: `SikumonSetup.exe` · 141,280,565 bytes (141.28 MB / 134.74 MiB)  
 SHA-256: `F032E37F972F58407C8F4F66E8E856299582F82688035863CBFDA013BAC8C79C`
 
-The installer is unsigned, so Windows SmartScreen may report **Unknown Publisher**. The STT model
-is downloaded separately after installation. Host the installer as a versioned GitHub Release
-asset or a read-only Drive/OneDrive link; do not commit it to the source repository.
+These details describe the locally validated build. As of 15 November 2026, no GitHub Release
+or public installer download has been published. Use the [source setup](../../README.md#run-from-source)
+to run the application.
+
+The installer build is unsigned, so Windows SmartScreen may report **Unknown Publisher**.
+The STT model is downloaded separately after installation.
