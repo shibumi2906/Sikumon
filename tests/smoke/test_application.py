@@ -287,8 +287,12 @@ def test_successful_import_refreshes_list_and_confirmed_delete_removes_it(
     window.close()
 
 
-def test_real_entrypoint_completes_startup_sequence(qapp, tmp_path: Path) -> None:
-    from PySide6.QtCore import QTimer
+def test_real_entrypoint_completes_startup_sequence(qapp, tmp_path: Path, monkeypatch) -> None:
+    started_downloads: list[ModelAvailability] = []
+    monkeypatch.setattr(
+        ModelManagementController, "start_download",
+        lambda controller: started_downloads.append(controller.availability),
+    )
 
     data_root = tmp_path / "entrypoint-data"
     QTimer.singleShot(100, qapp.quit)
@@ -296,6 +300,7 @@ def test_real_entrypoint_completes_startup_sequence(qapp, tmp_path: Path) -> Non
     assert main(ApplicationSettings(data_root=data_root)) == 0
     assert (data_root / "sikumon.db").is_file()
     assert (data_root / "logs" / "sikumon.log").is_file()
+    assert started_downloads == ([ModelAvailability.MISSING] if sys.platform == "darwin" else [])
 
 
 def test_settings_model_states_actions_and_cancellation(qapp, tmp_path: Path) -> None:
