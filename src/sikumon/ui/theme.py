@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 
 from PySide6.QtGui import QColor, QFont, QPalette
@@ -32,12 +33,13 @@ class Palette:
 
 
 COLORS = Palette()
+FONT_FAMILY = "Helvetica Neue" if sys.platform == "darwin" else "Segoe UI"
 
 
 def apply_application_theme(app: QApplication) -> None:
-    """Apply the Windows-safe font, palette, and reusable widget stylesheet."""
+    """Apply the platform font, palette, and reusable widget stylesheet."""
 
-    font = QFont("Segoe UI", 10)
+    font = QFont(FONT_FAMILY, 10)
     font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
     app.setFont(font)
     palette = app.palette()
@@ -56,7 +58,7 @@ def apply_application_theme(app: QApplication) -> None:
 
 APP_STYLESHEET = f"""
 * {{
-    font-family: "Segoe UI";
+    font-family: "{FONT_FAMILY}";
     color: {COLORS.text};
 }}
 QMainWindow, QDialog, QMessageBox {{ background: {COLORS.background}; }}

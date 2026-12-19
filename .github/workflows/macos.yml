@@ -1,0 +1,37 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[analysis,transcription,packaging,dev]"
+      - run: brew install ffmpeg
+      - run: python -m pytest
+      - name: Build and verify the application
+        run: bash packaging/build-macos.sh "$(command -v python)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sikumon-macOS-${{ matrix.architecture }}
+          path: dist/SikumonSetup-mac-${{ matrix.architecture }}.dmg
+          if-no-files-found: error
+          compression-level: 0

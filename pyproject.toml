@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "sikumon"
 version = "0.1.0"
-description = "Hebrew-first local meeting assistant for Windows"
+description = "Hebrew-first local meeting assistant for Windows and macOS"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

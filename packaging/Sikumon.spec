@@ -1,5 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+import shutil
+import sys
+from importlib.metadata import version
 from pathlib import Path
 
 from PyInstaller.utils.hooks import copy_metadata
@@ -7,15 +11,29 @@ from PyInstaller.utils.hooks import copy_metadata
 
 project_root = Path(SPEC).resolve().parents[1]
 source_root = project_root / "src"
-generated_root = project_root / "packaging" / "generated"
-vendor_root = project_root / "packaging" / "vendor" / "ffmpeg"
+macos = sys.platform == "darwin"
 
-ffmpeg = vendor_root / "ffmpeg.exe"
-ffprobe = vendor_root / "ffprobe.exe"
-version_info = generated_root / "version_info.txt"
-for required in (ffmpeg, ffprobe, version_info):
-    if not required.is_file():
-        raise SystemExit(f"Required packaging input is missing: {required}")
+if macos:
+    media_path = os.environ.get("SIKUMON_FFMPEG_BIN_DIR")
+    media_tools = []
+    for name in ("ffmpeg", "ffprobe"):
+        executable = shutil.which(name, path=media_path)
+        if executable is None:
+            raise SystemExit(f"Required media tool is missing: {name}")
+        media_tools.append(Path(executable).resolve())
+    ffmpeg, ffprobe = media_tools
+    version_info = None
+    hiddenimports = ["keyring.backends.macOS"]
+else:
+    generated_root = project_root / "packaging" / "generated"
+    vendor_root = project_root / "packaging" / "vendor" / "ffmpeg"
+    ffmpeg = vendor_root / "ffmpeg.exe"
+    ffprobe = vendor_root / "ffprobe.exe"
+    version_info = str(generated_root / "version_info.txt")
+    for required in (ffmpeg, ffprobe, Path(version_info)):
+        if not required.is_file():
+            raise SystemExit(f"Required packaging input is missing: {required}")
+    hiddenimports = ["keyring.backends.Windows"]
 
 datas = [(str(source_root / "sikumon" / "ui" / "assets"), "sikumon/ui/assets")]
 for distribution in (
@@ -34,8 +52,6 @@ for distribution in (
     "openai",
 ):
     datas += copy_metadata(distribution)
-
-hiddenimports = ["keyring.backends.Windows"]
 
 analysis = Analysis(
     [str(source_root / "sikumon" / "main.py")],
@@ -67,7 +83,7 @@ exe = EXE(
     upx=False,
     console=False,
     disable_windowed_traceback=True,
-    version=str(version_info),
+    version=version_info,
 )
 
 coll = COLLECT(
@@ -79,3 +95,12 @@ coll = COLLECT(
     upx_exclude=[],
     name="Sikumon",
 )
+
+if macos:
+    app = BUNDLE(
+        coll,
+        name="Sikumon.app",
+        bundle_identifier="io.github.shibumi2906.sikumon",
+        version=version("sikumon"),
+        info_plist={"NSHighResolutionCapable": True},
+    )

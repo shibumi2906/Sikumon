@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,13 +28,15 @@ class ApplicationPaths:
 
     @classmethod
     def resolve(cls, data_root: Path | None = None) -> ApplicationPaths:
-        if data_root is None:
+        if data_root is not None:
+            root = Path(data_root)
+        elif sys.platform == "darwin":
+            root = Path.home() / "Library" / "Application Support" / APP_DATA_FOLDER
+        else:
             local_app_data = os.environ.get("LOCALAPPDATA")
             if not local_app_data:
                 raise RuntimeError("LOCALAPPDATA is not defined; an explicit data_root is required")
             root = Path(local_app_data) / APP_DATA_FOLDER
-        else:
-            root = Path(data_root)
         return cls(
             root=root,
             database=root / DATABASE_FILENAME,

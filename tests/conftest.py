@@ -16,6 +16,7 @@ def isolate_local_app_data(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     """Prevent every test, including future default-path tests, from touching real user data."""
 
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local-app-data"))
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
 
 
 @pytest.fixture

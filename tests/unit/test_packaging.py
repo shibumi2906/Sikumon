@@ -4,6 +4,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from sikumon.config.constants import APP_VERSION
 from sikumon.services.audio.metadata import AudioMetadataService
 from sikumon.storage.resources import application_bundle_root, bundled_tool_path
@@ -22,21 +24,23 @@ def test_development_bundle_root_is_project_root() -> None:
     assert application_bundle_root() == project_root
 
 
+@pytest.mark.parametrize(("platform", "suffix"), [("win32", ".exe"), ("darwin", "")])
 def test_frozen_bundle_resolves_media_tools(
-    monkeypatch, tmp_path: Path
+    monkeypatch, tmp_path: Path, platform: str, suffix: str
 ) -> None:
-    executable = tmp_path / "Sikumon.exe"
-    resources = tmp_path / "_internal"
+    executable = tmp_path / f"Sikumon{suffix}"
+    resources = tmp_path / ("Frameworks" if platform == "darwin" else "_internal")
     tools = resources / "tools"
     tools.mkdir(parents=True)
-    ffprobe = tools / "ffprobe.exe"
+    ffprobe = tools / f"ffprobe{suffix}"
     ffprobe.write_bytes(b"probe")
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(resources), raising=False)
     monkeypatch.setattr(sys, "executable", str(executable))
+    monkeypatch.setattr(sys, "platform", platform)
 
     assert application_bundle_root() == resources
-    assert bundled_tool_path("ffprobe.exe") == ffprobe
+    assert bundled_tool_path("ffprobe") == ffprobe
     assert AudioMetadataService().resolve_ffprobe() == ffprobe
 
 
