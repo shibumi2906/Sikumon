@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import sys
 import tomllib
 from pathlib import Path
@@ -38,6 +39,7 @@ def test_frozen_bundle_resolves_media_tools(
     monkeypatch.setattr(sys, "_MEIPASS", str(resources), raising=False)
     monkeypatch.setattr(sys, "executable", str(executable))
     monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setattr(shutil, "which", lambda name: None)
 
     assert application_bundle_root() == resources
     assert bundled_tool_path("ffprobe") == ffprobe
