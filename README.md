@@ -74,9 +74,10 @@ ffprobe -version
 python -m sikumon.main
 ```
 
-On first use, download the local speech-to-text model through the application's model controls.
-This needs internet access and disk space. Once the model is installed, local transcription
-does not require an OpenAI key. Optional AI analysis requires your own key and network access.
+Sikumon starts downloading the local speech-to-text model when it opens without one installed.
+This needs internet access and disk space. Download progress and cancellation are available in
+Settings. Once the model is installed, local transcription does not require an OpenAI key.
+Optional AI analysis requires your own key and network access.
 
 ## macOS
 
@@ -95,8 +96,6 @@ The script produces `dist/macos-<architecture>/Sikumon.app` and a
 `dist/SikumonSetup-mac-<architecture>.dmg` installer. Open the disk image and drag
 Sikumon into Applications. The app bundles Python and the media tools. Meetings, models,
 the database, and logs live in `~/Library/Application Support/Sikumon`.
-If the local speech-to-text model is missing, the macOS app starts downloading it
-when it opens. Download progress and cancellation are available in Settings.
 
 The **Build macOS app** GitHub Actions workflow runs tests and builds both installers
 as downloadable artifacts. Builds use ad-hoc signing and have no Developer ID signature

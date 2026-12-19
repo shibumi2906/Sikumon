@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import runpy
 import shutil
 import sys
 import tomllib
@@ -52,3 +54,18 @@ def test_packaging_configuration_exists() -> None:
     assert (packaging / "Sikumon.spec").is_file()
     assert (packaging / "Sikumon.iss").is_file()
     assert (packaging / "build.ps1").is_file()
+
+
+@pytest.mark.parametrize("has_console", [False, True])
+def test_gui_download_hook_disables_console_progress_without_stderr(
+    monkeypatch: pytest.MonkeyPatch, has_console: bool
+) -> None:
+    hook = Path(__file__).resolve().parents[2] / "packaging" / "configure_gui_downloads.py"
+    setting = "HF_HUB_DISABLE_PROGRESS_BARS"
+    monkeypatch.setenv(setting, "0")
+    with monkeypatch.context() as streams:
+        if not has_console:
+            streams.setattr(sys, "stderr", None)
+        runpy.run_path(str(hook))
+
+    assert os.environ[setting] == ("0" if has_console else "1")

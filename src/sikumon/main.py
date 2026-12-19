@@ -107,7 +107,7 @@ def main(settings: ApplicationSettings | None = None) -> int:
         )
         window.load_meetings()
         window.show()
-        if sys.platform == "darwin" and model_controller.availability == ModelAvailability.MISSING:
+        if model_controller.availability == ModelAvailability.MISSING:
             QTimer.singleShot(0, model_controller.start_download)
         return app.exec()
     except Exception:

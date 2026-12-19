@@ -290,7 +290,8 @@ def test_successful_import_refreshes_list_and_confirmed_delete_removes_it(
 def test_real_entrypoint_completes_startup_sequence(qapp, tmp_path: Path, monkeypatch) -> None:
     started_downloads: list[ModelAvailability] = []
     monkeypatch.setattr(
-        ModelManagementController, "start_download",
+        ModelManagementController,
+        "start_download",
         lambda controller: started_downloads.append(controller.availability),
     )
 
@@ -300,7 +301,7 @@ def test_real_entrypoint_completes_startup_sequence(qapp, tmp_path: Path, monkey
     assert main(ApplicationSettings(data_root=data_root)) == 0
     assert (data_root / "sikumon.db").is_file()
     assert (data_root / "logs" / "sikumon.log").is_file()
-    assert started_downloads == ([ModelAvailability.MISSING] if sys.platform == "darwin" else [])
+    assert started_downloads == [ModelAvailability.MISSING]
 
 
 def test_settings_model_states_actions_and_cancellation(qapp, tmp_path: Path) -> None:
