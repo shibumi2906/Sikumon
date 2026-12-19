@@ -1,11 +1,14 @@
-# Sikumon 0.1.0 — first portfolio release
+# Sikumon 0.1.0 — portfolio build notes
 
-Release date: 2026-09-18  
+Build validation date: 2026-09-18
+
 Platform: Windows x64  
 Installer tooling: PyInstaller 6.22.3 + Inno Setup
 
-The current application version is **0.1.0** in both `pyproject.toml` and runtime constants. This
-portfolio packaging task does not change that version.
+The application version is **0.1.0** in both `pyproject.toml` and runtime constants.
+These notes describe a locally packaged and validated build. As of 15 November 2026, the
+repository has no published GitHub Release or public installer download. See the
+[source installation instructions](../../README.md#run-from-source) to run the application.
 
 ## Highlights
 
@@ -30,8 +33,9 @@ portfolio packaging task does not change that version.
 
 The Ivrit.ai STT model is downloaded separately after installation and is not included in the
 installer. The installer is not code-signed; Windows SmartScreen may display **Unknown Publisher**.
-Users should verify the checksum and obtain the installer only from the project's official release
-location. Do not instruct users to disable SmartScreen or antivirus protections.
+The size and checksum above describe the previously validated local artifact, not a download
+provided by this repository. If an installer is published later, verify its checksum against
+that release's metadata.
 
 ## Runtime versions in the packaged build
 
@@ -67,8 +71,9 @@ were not rerun. The immediately preceding source validation baseline was: **169 
 
 ## Public repository safety audit
 
-Audit date: 2026-09-18. The workspace currently has no `.git` directory, so it is not yet an
-initialized Git repository and no tracked-file determination is possible.
+Historical pre-publication audit date: 2026-09-18. At that time, the local workspace had no
+`.git` directory and tracked files could not be determined. The findings below record that
+local snapshot; they are not a current audit of the published repository or its Git history.
 
 ### Findings
 
@@ -96,7 +101,7 @@ initialized Git repository and no tracked-file determination is possible.
 packaging content, environment files, logs, and SQLite files. It now also excludes local phase
 profiles, `test_media/`, common audio formats, model directories, and `.env.*`.
 
-### Before creating a public repository
+### Historical pre-publication checklist
 
 1. Initialize Git only after running `git status --ignored` and reviewing the exact staged set.
 2. Add files explicitly; do not use a broad first commit until generated/local data is confirmed
@@ -107,7 +112,7 @@ profiles, `test_media/`, common audio formats, model directories, and `.env.*`.
 5. Publish the source repository without the installer or model; attach the installer to a
    versioned release instead.
 
-## Distribution recommendation
+## Planned distribution
 
 - **GitHub:** public source and documentation, plus a tagged `v0.1.0` Release containing the
   installer, checksum, release notes, screenshots, and unsigned-installer warning.
@@ -116,4 +121,4 @@ profiles, `test_media/`, common audio formats, model directories, and `.env.*`.
 - **Personal portfolio:** use the hero image, concise case study, 60-second demo, architecture
   diagram, and links to the repository and official release.
 
-No repository visibility, upload, release, or external sharing was changed by this task.
+These are distribution recommendations, not confirmation that an installer has been published.

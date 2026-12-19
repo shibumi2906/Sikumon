@@ -47,18 +47,36 @@ Inno Setup, pytest, Ruff, and MyPy.
 
 ## Installation
 
-The portfolio build is distributed as `SikumonSetup.exe` for 64-bit Windows. The installer is
-currently unsigned, so Windows SmartScreen may display **Unknown Publisher**. The local STT model
-is downloaded separately after installation and is not embedded in the installer.
+The Windows packaging workflow produces `dist/SikumonSetup.exe` for 64-bit Windows. As of
+15 November 2026, this repository has no published GitHub Release or public installer download.
+Use the source setup below; the [packaging and validation notes](docs/portfolio/release-notes.md)
+describe the previously tested installer build. That build is unsigned, so Windows SmartScreen
+may display **Unknown Publisher**. The local STT model is downloaded separately and is not
+embedded in the installer.
 
-For source development, use Python 3.12:
+### Run from source
+
+Requirements: Windows x64, Python 3.12, Git, and `ffprobe.exe` from an FFmpeg distribution
+available on `PATH`. The application uses ffprobe to inspect MP3, M4A, FLAC, AAC, and MP4 files;
+without it, only WAV has a built-in inspection fallback. You can find FFmpeg builds through the
+[official download page](https://ffmpeg.org/download.html). Verify that `ffprobe -version` works
+in the terminal before importing audio.
+
+Run in PowerShell:
 
 ```powershell
+git clone https://github.com/shibumi2906/Sikumon.git
+cd Sikumon
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -e ".[analysis,transcription,dev]"
+ffprobe -version
 python -m sikumon.main
 ```
+
+On first use, download the local speech-to-text model through the application's model controls.
+This needs internet access and disk space. Once the model is installed, local transcription
+does not require an OpenAI key. Optional AI analysis requires your own key and network access.
 
 ## macOS
 
@@ -75,9 +93,8 @@ bash packaging/build-macos.sh
 
 The script produces `dist/macos-<architecture>/Sikumon.app` and a
 `dist/SikumonSetup-mac-<architecture>.dmg` installer. Open the disk image and drag
-Sikumon into Applications. It bundles Python and the media tools. The transcription model downloads
-from within the app on first use. Meetings, models, the database, and logs live in
-`~/Library/Application Support/Sikumon`.
+Sikumon into Applications. The app bundles Python and the media tools. Meetings, models,
+the database, and logs live in `~/Library/Application Support/Sikumon`.
 
 The **Build macOS app** GitHub Actions workflow runs tests and builds both installers
 as downloadable artifacts. Builds use ad-hoc signing and have no Developer ID signature
@@ -99,7 +116,8 @@ including launch, saved transcript access, copy/export, analysis views, settings
 
 ## Status and limitations
 
-Portfolio release **0.1.0** is functionally complete and available as a standalone installer.
+Portfolio version **0.1.0** has a tested standalone Windows build. A public installer release
+has not yet been published.
 Speaker diarization is intentionally omitted in v0.1.0 to keep local transcription lightweight
 and compatible with CPU-only systems. Other limitations:
 Hebrew-first UI/workflow; the local STT model requires disk space and an initial
