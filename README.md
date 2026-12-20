@@ -1,6 +1,6 @@
 # Sikumon
 
-**A Hebrew-first Windows meeting assistant with local speech-to-text and evidence-grounded AI analysis.**
+**A Hebrew-first desktop meeting assistant with local speech-to-text and evidence-grounded AI analysis.**
 
 ![Sikumon showing a Hebrew meeting summary](docs/portfolio/screenshots/01-hero-summary.png)
 
@@ -16,7 +16,7 @@ structured Hebrew summary, decisions, and action items linked to their exact tra
 - Generate a Hebrew summary, decisions, and action items through the OpenAI Responses API.
 - Navigate from a decision or task to the supporting transcript segment.
 - Keep meetings, transcripts, analyses, and operation state in local SQLite storage.
-- Install as a standalone Windows desktop application; Python is not required on the target PC.
+- Use the standalone Windows installer or build a standalone macOS application.
 
 ## Privacy and local-first architecture
 
@@ -26,7 +26,7 @@ structured Hebrew summary, decisions, and action items linked to their exact tra
 
 Local transcription, transcript editing, export, and previously saved meeting review work without
 an OpenAI request. AI analysis requires internet access and an OpenAI API key, stored through
-`keyring` in Windows Credential Manager. The key is not stored in SQLite.
+`keyring` in Windows Credential Manager or macOS Keychain. The key is not stored in SQLite.
 
 See [privacy details](docs/portfolio/privacy.md) and the
 [architecture overview](docs/portfolio/architecture.md).
@@ -42,7 +42,7 @@ More: [portfolio screenshots](docs/portfolio/screenshots/).
 ## Tech stack
 
 Python 3.12, PySide6, faster-whisper, Ivrit.ai, CTranslate2, SQLite, SQLAlchemy,
-Pydantic, OpenAI Responses API, keyring/Windows Credential Manager, PyInstaller,
+Pydantic, OpenAI Responses API, keyring, PyInstaller,
 Inno Setup, pytest, Ruff, and MyPy.
 
 ## Installation
@@ -74,9 +74,35 @@ ffprobe -version
 python -m sikumon.main
 ```
 
-On first use, download the local speech-to-text model through the application's model controls.
-This needs internet access and disk space. Once the model is installed, local transcription
-does not require an OpenAI key. Optional AI analysis requires your own key and network access.
+Sikumon starts downloading the local speech-to-text model when it opens without one installed.
+This needs internet access and disk space. Download progress and cancellation are available in
+Settings. Once the model is installed, local transcription does not require an OpenAI key.
+Optional AI analysis requires your own key and network access.
+
+## macOS
+
+Builds target macOS 15 and later on Apple Silicon (`arm64`) and Intel (`x86_64`).
+Use Python 3.12 for the architecture you want to build, and install FFmpeg on the build
+machine. For example, with Homebrew and Python 3.12 already available:
+
+```bash
+brew install ffmpeg
+python3.12 -m venv .build-venv
+.build-venv/bin/python -m pip install ".[analysis,transcription,packaging]"
+bash packaging/build-macos.sh
+```
+
+The script produces `dist/macos-<architecture>/Sikumon.app` and a
+`dist/SikumonSetup-mac-<architecture>.dmg` installer. Open the disk image and drag
+Sikumon into Applications. The app bundles Python and the media tools. Meetings, models,
+the database, and logs live in `~/Library/Application Support/Sikumon`.
+
+The optional **Build macOS app** GitHub Actions workflow can be run manually to build
+both installers. Builds use ad-hoc signing and have no Developer ID signature
+or Apple notarization, which can affect opening a downloaded copy.
+
+To run directly from source, use the same Python and FFmpeg installation and run
+`.build-venv/bin/python -m sikumon.main`.
 
 ## Demo
 
@@ -94,8 +120,8 @@ including launch, saved transcript access, copy/export, analysis views, settings
 Portfolio version **0.1.0** has a tested standalone Windows build. A public installer release
 has not yet been published.
 Speaker diarization is intentionally omitted in v0.1.0 to keep local transcription lightweight
-and compatible with a wider range of Windows PCs, including CPU-only systems. Other limitations:
-Windows x64 only; Hebrew-first UI/workflow; the local STT model requires disk space and an initial
+and compatible with CPU-only systems. Other limitations:
+Hebrew-first UI/workflow; the local STT model requires disk space and an initial
 internet connection; OpenAI analysis requires a user-supplied API key and network access; the
 installer is not code-signed.
 

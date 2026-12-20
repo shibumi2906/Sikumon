@@ -99,7 +99,7 @@ class MeetingAnalysisService:
             api_key = self._credential_store.get_api_key()
         except CredentialStoreError as error:
             raise AnalysisOperationError(
-                "לא ניתן לקרוא את מפתח OpenAI ממנהל האישורים של Windows."
+                "לא ניתן לקרוא את מפתח OpenAI ממאגר האישורים של מערכת ההפעלה."
             ) from error
         if not api_key:
             raise AnalysisOperationError(

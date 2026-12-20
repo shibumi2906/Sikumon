@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 from sqlalchemy import Engine
@@ -30,7 +31,7 @@ from sikumon.security.credentials import KeyringCredentialStore
 from sikumon.services.analysis.openai_provider import OpenAIAnalysisProviderFactory
 from sikumon.services.audio.metadata import AudioMetadataService
 from sikumon.services.transcription.faster_whisper_ivrit import FasterWhisperIvritProvider
-from sikumon.services.transcription.model_manager import ModelManager
+from sikumon.services.transcription.model_manager import ModelAvailability, ModelManager
 from sikumon.storage.file_storage import MeetingFileStorage
 from sikumon.storage.paths import ApplicationPaths
 from sikumon.ui.main_window import MainWindow
@@ -106,6 +107,8 @@ def main(settings: ApplicationSettings | None = None) -> int:
         )
         window.load_meetings()
         window.show()
+        if model_controller.availability == ModelAvailability.MISSING:
+            QTimer.singleShot(0, model_controller.start_download)
         return app.exec()
     except Exception:
         logger.exception("Unhandled exception during application startup")

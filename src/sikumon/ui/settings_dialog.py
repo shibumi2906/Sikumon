@@ -52,7 +52,7 @@ class SettingsDialog(QDialog):
         layout.setSpacing(14)
         heading = QLabel("הגדרות")
         heading.setObjectName("dialogHeading")
-        heading.setAlignment(Qt.AlignmentFlag.AlignRight)
+        heading.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         layout.addWidget(heading)
 
         scroll = QScrollArea()
@@ -71,12 +71,12 @@ class SettingsDialog(QDialog):
             section_layout.setSpacing(10)
             title_label = QLabel(title)
             title_label.setObjectName("settingsSectionTitle")
-            title_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            title_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
             section_layout.addWidget(title_label)
             description_label = QLabel(description)
             description_label.setObjectName("sectionDescription")
             description_label.setWordWrap(True)
-            description_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            description_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
             section_layout.addWidget(description_label)
             return frame, section_layout
 
@@ -108,14 +108,18 @@ class SettingsDialog(QDialog):
         self.model_status_label = QLabel()
         self.model_status_label.setObjectName("modelStatusLabel")
         self.model_status_label.setWordWrap(True)
-        self.model_status_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.model_status_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         model_layout.addWidget(self.model_status_label)
 
         self.model_error_label = QLabel()
         self.model_error_label.setObjectName("modelErrorLabel")
         self.model_error_label.setProperty("messageType", "error")
         self.model_error_label.setWordWrap(True)
-        self.model_error_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.model_error_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         model_layout.addWidget(self.model_error_label)
 
         self.model_progress = QProgressBar()
@@ -140,7 +144,7 @@ class SettingsDialog(QDialog):
 
         analysis_group, analysis_layout = section(
             "ניתוח AI",
-            "רק טקסט התמלול נשלח ל-OpenAI. מפתח הגישה נשמר במנהל האישורים של Windows.",
+            "רק טקסט התמלול נשלח ל-OpenAI. מפתח הגישה נשמר במאגר האישורים של מערכת ההפעלה.",
         )
         analysis_form = QFormLayout()
         analysis_form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
@@ -154,7 +158,9 @@ class SettingsDialog(QDialog):
         analysis_layout.addLayout(analysis_form)
         self.credential_status_label = QLabel()
         self.credential_status_label.setObjectName("credentialStatusLabel")
-        self.credential_status_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.credential_status_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         self.credential_status_label.setWordWrap(True)
         analysis_layout.addWidget(self.credential_status_label)
         credential_actions = QHBoxLayout()
@@ -199,7 +205,7 @@ class SettingsDialog(QDialog):
             self._credential_store.set_api_key(api_key)
         except (CredentialStoreError, ValueError):
             self._show_credential_message(
-                "לא ניתן לשמור את המפתח במנהל האישורים של Windows.", "error"
+                "לא ניתן לשמור את המפתח במאגר האישורים של מערכת ההפעלה.", "error"
             )
             return
         self.api_key_edit.clear()
@@ -212,7 +218,7 @@ class SettingsDialog(QDialog):
             self._credential_store.delete_api_key()
         except CredentialStoreError:
             self._show_credential_message(
-                "לא ניתן להסיר את המפתח ממנהל האישורים של Windows.", "error"
+                "לא ניתן להסיר את המפתח ממאגר האישורים של מערכת ההפעלה.", "error"
             )
             return
         self.api_key_edit.clear()
@@ -225,7 +231,7 @@ class SettingsDialog(QDialog):
                 configured = self._credential_store.get_api_key() is not None
             except CredentialStoreError:
                 self._show_credential_message(
-                    "לא ניתן לבדוק את מנהל האישורים של Windows.", "error"
+                    "לא ניתן לבדוק את מאגר האישורים של מערכת ההפעלה.", "error"
                 )
                 self.save_api_key_button.setEnabled(False)
                 self.clear_api_key_button.setEnabled(False)

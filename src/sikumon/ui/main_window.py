@@ -46,6 +46,7 @@ class MainWindow(QMainWindow):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self._paths = paths
         self._meeting_service = meeting_service
         self._model_controller = model_controller

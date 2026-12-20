@@ -11,6 +11,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
+import keyring
 from PySide6.QtCore import QLibraryInfo
 
 from sikumon.application.meeting_service import MeetingService
@@ -75,7 +76,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     repository = MeetingRepository(create_session_factory(engine))
     metadata = AudioMetadataService(logger=logger)
     ffprobe = metadata.resolve_ffprobe()
-    ffmpeg = bundled_tool_path("ffmpeg.exe")
+    ffmpeg = bundled_tool_path("ffmpeg")
     if ffprobe is None or ffmpeg is None:
         raise RuntimeError("Bundled media tools were not resolved")
 
@@ -108,12 +109,22 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     }
 
     plugin_root = Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath))
-    report["qt_windows_plugin"] = (plugin_root / "platforms" / "qwindows.dll").is_file()
-    report["credential_check"] = _credential_check(
-        args.credential_action, args.credential_account
-    )
+    if sys.platform == "darwin":
+        from faster_whisper import WhisperModel  # type: ignore[import-untyped]
+
+        report["qt_cocoa_plugin"] = (plugin_root / "platforms" / "libqcocoa.dylib").is_file()
+        report["transcription_runtime_loaded"] = callable(WhisperModel)
+        report["keyring_backend"] = type(keyring.get_keyring()).__module__
+    else:
+        report["qt_windows_plugin"] = (plugin_root / "platforms" / "qwindows.dll").is_file()
+    if args.credential_action != "skip":
+        report["credential_check"] = _credential_check(
+            args.credential_action, args.credential_account
+        )
 
     if args.import_media:
+        from faster_whisper.audio import decode_audio  # type: ignore[import-untyped]
+
         source_wav = paths.cache / "packaging-probe.wav"
         source_mp3 = paths.cache / "packaging-probe.mp3"
         corrupt_mp3 = paths.cache / "corrupt.mp3"
@@ -146,6 +157,15 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
             "local_copy_exists": Path(imported.audio_path).is_file(),
             "duration_seconds": imported.audio_duration_seconds,
         }
+        source_mp4 = paths.cache / "packaging-probe.mp4"
+        subprocess.run(
+            [str(ffmpeg), "-v", "error", "-y", "-i", str(source_wav), str(source_mp4)],
+            check=True,
+            capture_output=True,
+            timeout=30,
+            creationflags=flags,
+        )
+        report["transcription_input_decoded"] = bool(decode_audio(str(source_mp4)).size)
         corrupt_mp3.write_bytes(b"not media")
         try:
             metadata.inspect(corrupt_mp3)
@@ -182,7 +202,7 @@ def maybe_run_packaging_probe(argv: list[str]) -> int | None:
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument(
         "--credential-action",
-        choices=("write", "read-delete", "inspect"),
+        choices=("write", "read-delete", "inspect", "skip"),
         default="inspect",
     )
     parser.add_argument("--credential-account", default="packaging-probe")

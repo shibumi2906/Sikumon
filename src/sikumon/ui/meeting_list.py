@@ -56,12 +56,14 @@ class MeetingListWidget(QWidget):
         brand_text.setSpacing(0)
         wordmark = QLabel("SIKUMON")
         wordmark.setObjectName("brandWordmark")
+        wordmark.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         tagline = QLabel("פגישות. תובנות. פעולה.")
         tagline.setObjectName("brandTagline")
+        tagline.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         brand_text.addWidget(wordmark)
         brand_text.addWidget(tagline)
-        brand_layout.addLayout(brand_text, 1)
         brand_layout.addWidget(mark)
+        brand_layout.addLayout(brand_text, 1)
         layout.addWidget(brand)
 
         self.new_meeting_button = QPushButton("פגישה חדשה")
@@ -74,7 +76,7 @@ class MeetingListWidget(QWidget):
 
         section_title = QLabel("הפגישות שלי")
         section_title.setObjectName("sidebarSectionTitle")
-        section_title.setAlignment(Qt.AlignmentFlag.AlignRight)
+        section_title.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         layout.addWidget(section_title)
 
         self.list_widget = QListWidget()
@@ -118,7 +120,7 @@ class MeetingListWidget(QWidget):
                 f"{meeting.title}\n{created}  ·  {STATUS_LABELS[meeting.display_state]}"
             )
             item.setData(Qt.ItemDataRole.UserRole, meeting.id)
-            item.setTextAlignment(Qt.AlignmentFlag.AlignRight)
+            item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
             item.setSizeHint(QSize(0, 64))
             self.list_widget.addItem(item)
             if meeting.id == select_meeting_id:

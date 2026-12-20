@@ -1,0 +1,57 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python -m venv .build-venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.build-venv\Scripts\python.exe -m pip install ".[analysis,transcription,packaging,dev]"
+      - name: Install FFmpeg and Inno Setup
+        run: choco install ffmpeg innosetup --yes --no-progress
+      - name: Test and build the installer
+        run: |
+          $ffmpegDir = Get-ChildItem -LiteralPath (Join-Path $env:ChocolateyInstall "lib\ffmpeg\tools") -Filter ffmpeg.exe -File -Recurse |
+            Where-Object { Test-Path -LiteralPath (Join-Path $_.DirectoryName "ffprobe.exe") } |
+            Select-Object -First 1 -ExpandProperty DirectoryName
+          if (-not $ffmpegDir) { throw "FFmpeg and FFprobe were not found." }
+          $env:PATH = "$ffmpegDir;$env:PATH"
+          .\.build-venv\Scripts\python.exe -m pytest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\packaging\build.ps1 -FfmpegDirectory $ffmpegDir
+      - name: Verify the installed application
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP "sikumon-install"
+          $report = Join-Path $env:RUNNER_TEMP "sikumon-probe.json"
+          $profile = Join-Path $env:RUNNER_TEMP "sikumon-profile"
+          $setupArgs = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$installDir`"")
+          $installer = Start-Process -FilePath (Resolve-Path "dist\SikumonSetup.exe").Path -ArgumentList $setupArgs -WindowStyle Hidden -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "The installer exited with code $($installer.ExitCode)." }
+          $probeArgs = @('--packaging-probe', "`"$report`"", '--data-root', "`"$profile`"", '--credential-action', 'skip', '--import-media')
+          $probe = Start-Process -FilePath (Join-Path $installDir "Sikumon.exe") -ArgumentList $probeArgs -WindowStyle Hidden -Wait -PassThru
+          $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if ($probe.ExitCode -ne 0 -or -not $result.success -or -not $result.frozen -or
+              -not $result.qt_windows_plugin -or -not $result.media_import.local_copy_exists -or
+              -not $result.transcription_input_decoded) {
+            $result | ConvertTo-Json -Depth 5
+            throw "The installed application failed verification."
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sikumon-Windows-x64
+          path: dist/SikumonSetup.exe
+          if-no-files-found: error
+          compression-level: 0

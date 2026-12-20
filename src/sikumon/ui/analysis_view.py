@@ -29,7 +29,9 @@ def _label(text: str, object_name: str = "analysisText") -> QLabel:
     label = QLabel(text)
     label.setObjectName(object_name)
     label.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-    label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+    label.setAlignment(
+        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignAbsolute
+    )
     label.setWordWrap(True)
     label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
     return label

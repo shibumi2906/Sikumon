@@ -98,11 +98,12 @@ class AudioMetadataService:
         candidates: list[Path] = []
         if self._ffprobe_path is not None:
             candidates.append(Path(self._ffprobe_path))
-        bundled = bundled_tool_path("ffprobe.exe")
+        bundled = bundled_tool_path("ffprobe")
         if bundled is not None:
             candidates.append(bundled)
-        # Keep compatibility with early development bundles that placed the tool beside the EXE.
-        candidates.append(Path(sys.executable).resolve().parent / "ffprobe.exe")
+        # Early Windows builds placed the tool beside the executable.
+        if sys.platform == "win32":
+            candidates.append(Path(sys.executable).resolve().parent / "ffprobe.exe")
         discovered = shutil.which("ffprobe")
         if discovered:
             candidates.append(Path(discovered))

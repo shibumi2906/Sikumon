@@ -1,0 +1,60 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[analysis,transcription,packaging,dev]"
+      - name: Install FFmpeg on Apple Silicon
+        if: matrix.architecture == 'arm64'
+        run: brew install ffmpeg
+      - name: Install signed FFmpeg binaries on Intel
+        if: matrix.architecture == 'x86_64'
+        run: |
+          base="https://evermeet.cx/ffmpeg"
+          fingerprint="20F6EA3E0CFD6B4C53447A73476C4B611A660874"
+          media_dir="$RUNNER_TEMP/sikumon-ffmpeg"
+          mkdir -p "$media_dir"
+          cd "$media_dir"
+          export GNUPGHOME
+          GNUPGHOME="$(mktemp -d)"
+          curl -fsSL --retry 2 --max-time 60 "$base/0x1A660874.asc" -o signing-key.asc
+          gpg --batch --import signing-key.asc
+          for tool in ffmpeg ffprobe; do
+            archive="$tool-9.1.zip"
+            curl -fsSL --retry 2 --max-time 60 "$base/$archive" -o "$archive"
+            curl -fsSL --retry 2 --max-time 60 "$base/$archive.sig" -o "$archive.sig"
+            gpg --batch --status-fd 1 --verify "$archive.sig" "$archive" |
+              awk -v key="$fingerprint" '$2 == "VALIDSIG" && ($3 == key || $NF == key) { valid = 1 } END { exit !valid }'
+            unzip -j "$archive" "$tool"
+            chmod +x "$tool"
+          done
+          printf '%s\n' "$media_dir" >> "$GITHUB_PATH"
+      - run: python -m pytest
+      - name: Build and verify the application
+        run: bash packaging/build-macos.sh "$(command -v python)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sikumon-macOS-${{ matrix.architecture }}
+          path: dist/SikumonSetup-mac-${{ matrix.architecture }}.dmg
+          if-no-files-found: error
+          compression-level: 0

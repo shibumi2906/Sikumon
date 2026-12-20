@@ -17,8 +17,9 @@ def application_bundle_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def bundled_tool_path(filename: str) -> Path | None:
+def bundled_tool_path(name: str) -> Path | None:
     """Return a bundled media tool only when the expected file really exists."""
 
+    filename = f"{name}.exe" if sys.platform == "win32" and not name.endswith(".exe") else name
     candidate = application_bundle_root() / "tools" / filename
     return candidate if candidate.is_file() else None
