@@ -123,6 +123,8 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         )
 
     if args.import_media:
+        from faster_whisper.audio import decode_audio  # type: ignore[import-untyped]
+
         source_wav = paths.cache / "packaging-probe.wav"
         source_mp3 = paths.cache / "packaging-probe.mp3"
         corrupt_mp3 = paths.cache / "corrupt.mp3"
@@ -155,6 +157,15 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
             "local_copy_exists": Path(imported.audio_path).is_file(),
             "duration_seconds": imported.audio_duration_seconds,
         }
+        source_mp4 = paths.cache / "packaging-probe.mp4"
+        subprocess.run(
+            [str(ffmpeg), "-v", "error", "-y", "-i", str(source_wav), str(source_mp4)],
+            check=True,
+            capture_output=True,
+            timeout=30,
+            creationflags=flags,
+        )
+        report["transcription_input_decoded"] = bool(decode_audio(str(source_mp4)).size)
         corrupt_mp3.write_bytes(b"not media")
         try:
             metadata.inspect(corrupt_mp3)

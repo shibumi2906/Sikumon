@@ -43,6 +43,7 @@ checks = (
     Path(report["ffprobe_path"]).resolve().is_relative_to(app),
     report["media_import"]["local_copy_exists"],
     report["media_import"]["duration_seconds"] > 0,
+    report["transcription_input_decoded"],
     report["controlled_error_hebrew"],
 )
 if not all(checks):
