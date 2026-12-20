@@ -97,8 +97,8 @@ The script produces `dist/macos-<architecture>/Sikumon.app` and a
 Sikumon into Applications. The app bundles Python and the media tools. Meetings, models,
 the database, and logs live in `~/Library/Application Support/Sikumon`.
 
-The **Build macOS app** GitHub Actions workflow runs tests and builds both installers
-as downloadable artifacts. Builds use ad-hoc signing and have no Developer ID signature
+The optional **Build macOS app** GitHub Actions workflow can be run manually to build
+both installers. Builds use ad-hoc signing and have no Developer ID signature
 or Apple notarization, which can affect opening a downloaded copy.
 
 To run directly from source, use the same Python and FFmpeg installation and run
