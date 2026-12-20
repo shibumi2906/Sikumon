@@ -128,7 +128,7 @@ class MeetingView(QWidget):
         title_row = QHBoxLayout()
         self.title_label = QLabel("בחרו פגישה כדי להציג את פרטיה")
         self.title_label.setObjectName("meetingTitle")
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         title_row.addWidget(self.title_label, 1)
         self.status_label = QLabel("—")
         self.status_label.setObjectName("statusBadge")
@@ -197,7 +197,9 @@ class MeetingView(QWidget):
         content_layout.addWidget(self.transcription_progress)
         self.transcription_message = QLabel()
         self.transcription_message.setWordWrap(True)
-        self.transcription_message.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.transcription_message.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         self.transcription_message.setVisible(False)
         content_layout.addWidget(self.transcription_message)
 
@@ -210,7 +212,9 @@ class MeetingView(QWidget):
         self.analysis_message = QLabel()
         self.analysis_message.setObjectName("analysisMessage")
         self.analysis_message.setWordWrap(True)
-        self.analysis_message.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.analysis_message.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         self.analysis_message.setVisible(False)
         content_layout.addWidget(self.analysis_message)
 
@@ -222,7 +226,9 @@ class MeetingView(QWidget):
             "התמלול השתנה מאז יצירת הניתוח. יש לנתח מחדש כדי לעדכן את התוצאות."
         )
         self.outdated_label.setWordWrap(True)
-        self.outdated_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.outdated_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         self.reanalyze_button = QPushButton("נתח מחדש")
         self.reanalyze_button.setObjectName("reanalyzeMeetingButton")
         self.reanalyze_button.clicked.connect(self._start_analysis)
@@ -520,6 +526,10 @@ class MeetingView(QWidget):
             self._present_message(
                 self.transcription_message, "מתמלל את ההקלטה…", "neutral"
             )
+        elif status == TranscriptionStatus.COMPLETED:
+            self._show_running(False)
+            self.transcription_message.clear()
+            self.transcription_message.hide()
 
     def _transcription_progress_changed(
         self, meeting_id: str, progress: TranscriptionProgress

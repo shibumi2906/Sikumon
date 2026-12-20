@@ -52,7 +52,7 @@ class SettingsDialog(QDialog):
         layout.setSpacing(14)
         heading = QLabel("הגדרות")
         heading.setObjectName("dialogHeading")
-        heading.setAlignment(Qt.AlignmentFlag.AlignRight)
+        heading.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         layout.addWidget(heading)
 
         scroll = QScrollArea()
@@ -71,12 +71,12 @@ class SettingsDialog(QDialog):
             section_layout.setSpacing(10)
             title_label = QLabel(title)
             title_label.setObjectName("settingsSectionTitle")
-            title_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            title_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
             section_layout.addWidget(title_label)
             description_label = QLabel(description)
             description_label.setObjectName("sectionDescription")
             description_label.setWordWrap(True)
-            description_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            description_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
             section_layout.addWidget(description_label)
             return frame, section_layout
 
@@ -108,14 +108,18 @@ class SettingsDialog(QDialog):
         self.model_status_label = QLabel()
         self.model_status_label.setObjectName("modelStatusLabel")
         self.model_status_label.setWordWrap(True)
-        self.model_status_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.model_status_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         model_layout.addWidget(self.model_status_label)
 
         self.model_error_label = QLabel()
         self.model_error_label.setObjectName("modelErrorLabel")
         self.model_error_label.setProperty("messageType", "error")
         self.model_error_label.setWordWrap(True)
-        self.model_error_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.model_error_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         model_layout.addWidget(self.model_error_label)
 
         self.model_progress = QProgressBar()
@@ -154,7 +158,9 @@ class SettingsDialog(QDialog):
         analysis_layout.addLayout(analysis_form)
         self.credential_status_label = QLabel()
         self.credential_status_label.setObjectName("credentialStatusLabel")
-        self.credential_status_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.credential_status_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+        )
         self.credential_status_label.setWordWrap(True)
         analysis_layout.addWidget(self.credential_status_label)
         credential_actions = QHBoxLayout()

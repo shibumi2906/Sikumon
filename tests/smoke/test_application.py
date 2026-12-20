@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-from PySide6.QtCore import QEventLoop, QObject, QThread, QTimer, Signal
+from PySide6.QtCore import QEventLoop, QObject, QThread, QTimer, Qt, Signal
 
 import sikumon
 from sikumon.application.analysis_controller import AnalysisController
@@ -19,6 +19,7 @@ from sikumon.application.transcription_controller import TranscriptionController
 from sikumon.application.transcription_service import (
     CompletedTranscription,
     PreparedTranscription,
+    TranscriptionProgress,
 )
 from sikumon.config.settings import ApplicationSettings
 from sikumon.database.db import create_session_factory, create_sqlite_engine
@@ -155,6 +156,7 @@ def test_database_and_empty_ui_construct(qapp, tmp_path: Path) -> None:
     )
     settings = SettingsDialog(paths, model_controller)
     window.load_meetings()
+    window.show()
     qapp.processEvents()
 
     assert window.windowTitle() == "Sikumon"
@@ -163,6 +165,7 @@ def test_database_and_empty_ui_construct(qapp, tmp_path: Path) -> None:
     assert settings.windowTitle() == "הגדרות"
     assert window.meeting_list.layoutDirection().name == "RightToLeft"
     assert window.meeting_view.layoutDirection().name == "RightToLeft"
+    assert window.meeting_list.x() > window.meeting_view.x()
     assert settings.layoutDirection().name == "RightToLeft"
     technical_labels = [
         label
@@ -610,6 +613,9 @@ def test_transcription_ui_capabilities_cancel_and_read_only_display(
     window.meeting_view.cancel_transcription_button.click()
     assert transcription.cancel_requests == 1
 
+    transcription.progress_changed.emit(meeting.id, TranscriptionProgress(10_000, 10_000, 100))
+    assert window.meeting_view.transcription_message.isVisible()
+    assert "100%" in window.meeting_view.transcription_message.text()
     repository.replace_transcript(
         meeting.id,
         (
@@ -617,17 +623,25 @@ def test_transcription_ui_capabilities_cancel_and_read_only_display(
             TranscriptSegmentDraft(uuid4(), 1, 5_000, 8_000, "מתחילים את הפגישה"),
         ),
     )
+    transcription.state_changed.emit(meeting.id, TranscriptionStatus.COMPLETED)
     transcription.active_meeting_id = None
     transcription.operation_finished.emit(meeting.id)
     qapp.processEvents()
 
+    assert window.meeting_view.transcription_progress.isHidden()
+    assert window.meeting_view.transcription_message.isHidden()
     view = window.meeting_view.transcript_view
+    assert view.copy_button.geometry().center().x() > view.actions_bar.width() / 2
     assert [label.text() for label in view.timestamp_labels] == ["00:02", "00:05"]
     assert [editor.toPlainText() for editor in view.segment_editors] == [
         "בוקר טוב",
         "מתחילים את הפגישה",
     ]
     assert all(editor.layoutDirection().name == "RightToLeft" for editor in view.segment_editors)
+    assert all(
+        editor.document().defaultTextOption().alignment() & Qt.AlignmentFlag.AlignRight
+        for editor in view.segment_editors
+    )
     assert all(label.layoutDirection().name == "LeftToRight" for label in view.timestamp_labels)
 
     Path(meeting.audio_path).unlink()

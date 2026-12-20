@@ -49,7 +49,7 @@ class NewMeetingDialog(QDialog):
 
         heading = QLabel("ייבוא הקלטת פגישה")
         heading.setObjectName("dialogHeading")
-        heading.setAlignment(Qt.AlignmentFlag.AlignRight)
+        heading.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         layout.addWidget(heading)
 
         description = QLabel(
@@ -57,7 +57,7 @@ class NewMeetingDialog(QDialog):
         )
         description.setObjectName("dialogDescription")
         description.setWordWrap(True)
-        description.setAlignment(Qt.AlignmentFlag.AlignRight)
+        description.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         layout.addWidget(description)
 
         file_surface = QFrame()
@@ -78,7 +78,7 @@ class NewMeetingDialog(QDialog):
         layout.addWidget(file_surface)
 
         title_label = QLabel("שם הפגישה")
-        title_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        title_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         layout.addWidget(title_label)
         self.title_edit = QLineEdit()
         self.title_edit.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
@@ -92,7 +92,7 @@ class NewMeetingDialog(QDialog):
         self.progress.hide()
         layout.addWidget(self.progress)
         self.state_label = QLabel("")
-        self.state_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.state_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
         layout.addWidget(self.state_label)
 
         buttons = QHBoxLayout()

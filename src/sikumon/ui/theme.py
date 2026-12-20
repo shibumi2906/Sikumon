@@ -114,7 +114,7 @@ QLineEdit {{ min-height: 36px; }}
 QLineEdit:focus, QPlainTextEdit:focus {{ border-color: {COLORS.accent}; }}
 
 #meetingSidebar {{
-    background: #F1ECE3; border-right: 1px solid {COLORS.border};
+    background: #F1ECE3; border-left: 1px solid {COLORS.border};
 }}
 #brandMark {{
     min-width: 42px; min-height: 42px; max-width: 42px; max-height: 42px;
